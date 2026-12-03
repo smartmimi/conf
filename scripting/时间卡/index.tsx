@@ -1,5 +1,6 @@
 import { Notification, Widget, Script } from 'scripting'
 import { upcoming } from './model'
+import { themePreviewOptions, resolveTheme } from './themes'
 
 async function enableReminders() {
   const now = new Date()
@@ -47,15 +48,28 @@ async function main() {
         { label: '预览大号小组件' },
         { label: '开启 / 更新未来 8 个节日提醒' },
         { label: '关闭节日提醒', destructive: true },
+        { label: '小组件切换风格说明' },
       ],
     })
     if (choice === 0 || choice === 1 || choice === 2) {
-      await Widget.preview({ family: (['systemMedium', 'systemSmall', 'systemLarge'] as const)[choice] })
+      const theme = resolveTheme(Widget.parameter)
+      await Widget.preview({
+        family: (['systemMedium', 'systemSmall', 'systemLarge'] as const)[choice],
+        parameters: {
+          options: themePreviewOptions,
+          default: theme === 'tech' ? '科技风格' : theme === 'cute' ? '可爱卡通' : '原有风格',
+        },
+      })
     } else if (choice === 3) {
       await enableReminders()
     } else if (choice === 4) {
       await Notification.removeAllPendingsOfCurrentScript()
       await Dialog.alert({ title: '已关闭', message: '时间卡的待发送节日提醒已取消。' })
+    } else if (choice === 5) {
+      await Dialog.alert({
+        title: '切换小组件风格',
+        message: '长按桌面上的时间卡 → 编辑小组件，在「参数 / Parameter」中填写：\n\n科技：科技风格\n可爱：可爱卡通风格\n原版：原有风格（或留空）\n\n每个小组件可以分别设置。脚本预览可通过参数选项切换三种风格，不会修改桌面配置。',
+      })
     }
   } catch (error) {
     await Dialog.alert({ title: '时间卡', message: String(error) })

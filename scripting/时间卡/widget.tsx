@@ -1,6 +1,9 @@
 import { VStack, HStack, ZStack, Circle, Capsule, Text, Image, Spacer, Divider, Widget, Script } from 'scripting'
 import { upcoming, upcomingTerms, todayInfo, elapsedPeriods, Festival } from './model'
 
+import { resolveTheme } from './themes'
+import ThemedCard from './themed-card'
+
 const accent = { light: '#B85436', dark: '#FFAC8C' } as const
 const todayAccent = { light: '#C52D27', dark: '#FF8078' } as const
 const muted = { light: '#79756E', dark: '#AAA59E' } as const
@@ -74,6 +77,8 @@ function TimeProgress({ now }: { now: Date }) {
   </VStack>
 }
 export default function TimeCard() {
+  const theme = resolveTheme(Widget.parameter)
+  if (theme !== 'original') return <ThemedCard theme={theme} />
   const now = new Date()
   const info = todayInfo(now)
   const items = upcoming(now)
