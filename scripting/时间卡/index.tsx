@@ -1,6 +1,6 @@
 import { Notification, Widget, Script } from 'scripting'
 import { upcoming } from './model'
-import { themePreviewOptions, resolveTheme } from './themes'
+import { themeLabels, themePreviewOptions, resolveTheme } from './themes'
 
 async function enableReminders() {
   const now = new Date()
@@ -57,7 +57,7 @@ async function main() {
         family: (['systemMedium', 'systemSmall', 'systemLarge'] as const)[choice],
         parameters: {
           options: themePreviewOptions,
-          default: theme === 'tech' ? '科技风格' : theme === 'cute' ? '可爱卡通' : '原有风格',
+          default: themeLabels[theme],
         },
       })
     } else if (choice === 3) {
@@ -68,7 +68,7 @@ async function main() {
     } else if (choice === 5) {
       await Dialog.alert({
         title: '切换小组件风格',
-        message: '长按桌面上的时间卡 → 编辑小组件，在「参数 / Parameter」中填写：\n\n科技：科技风格\n可爱：可爱卡通风格\n原版：原有风格（或留空）\n\n每个小组件可以分别设置。脚本预览可通过参数选项切换三种风格，不会修改桌面配置。',
+        message: `长按桌面上的时间卡，选择「编辑小组件」，在「参数 / Parameter」中输入一个数字。\n\n${Object.keys(themePreviewOptions).join('\n')}\n\n留空或编号无效时使用原有风格。旧的中英文参数仍然有效。每个小组件可单独设置，预览不会修改桌面配置。`,
       })
     }
   } catch (error) {

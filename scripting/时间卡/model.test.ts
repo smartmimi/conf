@@ -1,11 +1,24 @@
 import { Script } from 'scripting'
 import { upcoming, upcomingTerms, dayNumber, todayInfo, elapsedPeriods } from './model'
 import calendar from './calendar'
+import { resolveTheme, themeLabels, themePreviewOptions } from './themes'
 
 function assert(ok: boolean, label: string) {
   if (!ok) throw new Error(label)
 }
 try {
+  for (const [id, theme, name, alias] of [
+    ['1', 'original', '原有风格', '原版'], ['2', 'tech', '科技风格', '科技'],
+    ['3', 'cute', '可爱卡通', '可爱'], ['4', 'moon', '月下山岚', '山岚'],
+  ]) {
+    for (const value of [id, ` ${id} `, name, alias, theme, JSON.stringify({ theme })]) {
+      assert(resolveTheme(value) === theme, `主题参数 ${value}`)
+    }
+    const label = themeLabels[theme]
+    assert(label === `${id} · ${name}` && themePreviewOptions[label] === id, `预览编号 ${id}`)
+  }
+  assert(['', '0', '5', '12', '未知'].every(p => resolveTheme(p) === 'original'), '无效编号回退')
+  console.log('PASS：主题编号、旧参数、预览菜单及默认风格。')
   const terms = upcomingTerms(new Date(2026, 10, 3))
   assert(terms.map(item => item.name).join(',') === '立冬,小雪,大雪,冬至', '最近四个节气顺序')
   assert(terms.map(item => item.days).join(',') === '4,19,34,49', '节气倒数日')

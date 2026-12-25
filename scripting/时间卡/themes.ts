@@ -1,19 +1,23 @@
-export type Theme = 'original' | 'tech' | 'cute'
+const styles = [
+  { id: '1', theme: 'original', name: '原有风格', aliases: ['原版'] },
+  { id: '2', theme: 'tech', name: '科技风格', aliases: ['科技', '科技风'] },
+  { id: '3', theme: 'cute', name: '可爱卡通', aliases: ['可爱', '卡通', '可爱卡通风格'] },
+  { id: '4', theme: 'moon', name: '月下山岚', aliases: ['山岚'] },
+] as const
 
-// 支持小组件参数直接输入中文、英文，以及预览使用的 JSON。
+export type Theme = typeof styles[number]['theme']
+
 export function resolveTheme(parameter: string): Theme {
   let value = (parameter || '').trim().toLowerCase()
-  try {
-    const parsed = JSON.parse(value)
-    value = typeof parsed === 'string' ? parsed : String(parsed?.theme ?? '')
-  } catch { /* 普通文本参数无需 JSON 解析。 */ }
-  if (['tech', '科技', '科技风', '科技风格'].includes(value)) return 'tech'
-  if (['cute', '可爱', '卡通', '可爱卡通', '可爱卡通风格'].includes(value)) return 'cute'
-  return 'original'
+  // 直接输入的数字保留为字符串，兼容旧的 JSON 参数。
+  if (value.startsWith('{') || value.startsWith('"')) {
+    try {
+      const parsed = JSON.parse(value)
+      value = typeof parsed === 'string' ? parsed : String(parsed?.theme ?? '')
+    } catch { return 'original' }
+  }
+  return styles.find(s => s.id === value || s.theme === value || s.name === value || s.aliases.some(alias => alias === value))?.theme ?? 'original'
 }
 
-export const themePreviewOptions = {
-  '原有风格': JSON.stringify({ theme: 'original' }),
-  '科技风格': JSON.stringify({ theme: 'tech' }),
-  '可爱卡通': JSON.stringify({ theme: 'cute' }),
-}
+export const themeLabels = Object.fromEntries(styles.map(s => [s.theme, `${s.id} · ${s.name}`]))
+export const themePreviewOptions = Object.fromEntries(styles.map(s => [themeLabels[s.theme], s.id]))

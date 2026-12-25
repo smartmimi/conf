@@ -1,6 +1,7 @@
 import { VStack, HStack, ZStack, Ellipse, LinearGradient, Circle, Capsule, Text, Image, Spacer, Divider, Widget } from 'scripting'
 import { upcoming, upcomingTerms, todayInfo, elapsedPeriods, Festival } from './model'
 
+import { MoonScene, nightSky } from './moon-scene'
 import { Theme } from './themes'
 
 const meadow: LinearGradient = {
@@ -45,19 +46,20 @@ function Garden({ small, large }: { small: boolean; large: boolean }) {
   </VStack>
 }
 
-// 三种主题共用原版结构，尺寸、间距、信息位置保持一致。
+// 各主题共用原版结构，尺寸、间距、信息位置保持一致。
 export default function TimeCard({ theme = 'original', family = Widget.family }: { theme?: Theme; family?: string }) {
 const tech = theme === 'tech'
 const cute = theme === 'cute'
-const accent = tech ? '#087F52' : cute ? '#BD3C65' : { light: '#B85436', dark: '#FFAC8C' } as const
-const todayAccent = tech ? '#CC3E48' : cute ? '#AD224D' : { light: '#C52D27', dark: '#FF8078' } as const
-const muted = tech ? '#52758B' : cute ? '#49684D' : { light: '#79756E', dark: '#AAA59E' } as const
-const ink = tech ? '#203E58' : cute ? '#31583D' : { light: '#302E2A', dark: '#F3EEE7' } as const
+const moon = theme === 'moon'
+const accent = moon ? '#FFDB99' : tech ? '#087F52' : cute ? '#BD3C65' : { light: '#B85436', dark: '#FFAC8C' } as const
+const todayAccent = moon ? '#FFE7B8' : tech ? '#CC3E48' : cute ? '#AD224D' : { light: '#C52D27', dark: '#FF8078' } as const
+const muted = moon ? '#C1D6E5' : tech ? '#52758B' : cute ? '#49684D' : { light: '#79756E', dark: '#AAA59E' } as const
+const ink = moon ? '#F5F7FC' : tech ? '#203E58' : cute ? '#31583D' : { light: '#302E2A', dark: '#F3EEE7' } as const
 // 科技风在深浅系统外观下均保留明亮冰蓝底色。
-const paper = tech ? '#EDF8FF' : cute ? meadow : { light: '#FAF7F1', dark: '#211F1D' } as const
-const solarColor = tech ? '#B58208' : cute ? '#389956' : { light: '#658570', dark: '#A2C5AC' } as const
-const thirdColor = tech ? '#DC4B56' : cute ? '#E9A51B' : { light: '#68849B', dark: '#A1BED5' } as const
-const track = tech ? '#CEE4F2' : cute ? '#BCDCA9' : { light: '#E6E0D7', dark: '#403C37' } as const
+const paper = moon ? nightSky : tech ? '#EDF8FF' : cute ? meadow : { light: '#FAF7F1', dark: '#211F1D' } as const
+const solarColor = moon ? '#84E3CC' : tech ? '#B58208' : cute ? '#389956' : { light: '#658570', dark: '#A2C5AC' } as const
+const thirdColor = moon ? '#C6B5FF' : tech ? '#DC4B56' : cute ? '#E9A51B' : { light: '#68849B', dark: '#A1BED5' } as const
+const track = moon ? '#45617B' : tech ? '#CEE4F2' : cute ? '#BCDCA9' : { light: '#E6E0D7', dark: '#403C37' } as const
 
 // 高亮灯色用于装饰，正文使用较深的绿色，保证明亮背景上的可读性。
 const ledColors = ['#24C77A', '#F2C230', '#F05A63'] as const
@@ -90,7 +92,7 @@ function CircuitBackground() {
 function Countdown({ item, small = false, centered = false }: { item: Festival; small?: boolean; centered?: boolean }) {
   return <VStack alignment={centered ? 'center' : 'leading'} spacing={2} frame={{ maxWidth: Infinity, alignment: centered ? 'center' : 'leading' }}>
     <HStack spacing={5} foregroundStyle={item.days === 0 ? todayAccent : accent}>
-      <Image systemName={item.days === 0 ? 'sparkles' : cute ? 'heart.fill' : tech ? 'bolt.fill' : 'calendar'} font={12} foregroundStyle={tech ? '#D5A00C' : undefined} />
+      <Image systemName={item.days === 0 ? 'sparkles' : moon ? 'sparkle' : cute ? 'heart.fill' : tech ? 'bolt.fill' : 'calendar'} font={12} foregroundStyle={tech ? '#D5A00C' : undefined} />
       <Text font={13} fontWeight="semibold">{item.days === 0 ? `今日${item.name}` : `距${item.name}`}</Text>
     </HStack>
     <HStack alignment="firstTextBaseline" spacing={3}>
@@ -128,7 +130,7 @@ function FestivalTimeline({ items, solar = false }: { items: Festival[]; solar?:
   </VStack>
 }
 function TimeProgress({ now }: { now: Date }) {
-  const colors = tech ? ledColors : cute ? [solarColor, '#EA668A', thirdColor] as const : [accent, solarColor, thirdColor] as const
+  const colors = moon ? [solarColor, accent, thirdColor] as const : tech ? ledColors : cute ? [solarColor, '#EA668A', thirdColor] as const : [accent, solarColor, thirdColor] as const
   return <VStack spacing={5}>
     {elapsedPeriods(now).map((period, index) => {
       const elapsed = Math.max(0, Math.min(1, period.progress))
@@ -160,13 +162,13 @@ function TimeProgress({ now }: { now: Date }) {
   const small = family === 'systemSmall'
   const large = family === 'systemLarge' || family === 'systemExtraLarge'
   if (!first) return <Text widgetBackground={paper}>暂无待到来的节日</Text>
-  return <VStack alignment="leading" spacing={large ? 12 : cute && !small ? 6 : 9} padding={cute && !small && !large ? { horizontal: 14, top: 12, bottom: 18 } : 14} frame={{ maxWidth: Infinity, maxHeight: Infinity }} foregroundStyle={ink} widgetBackground={paper} overlay={tech ? <CircuitBackground /> : cute ? <Garden small={small} large={large} /> : undefined}>
+  const content = <VStack alignment="leading" spacing={large ? 12 : cute && !small ? 6 : 9} padding={cute && !small && !large ? { horizontal: 14, top: 12, bottom: 18 } : 14} frame={{ maxWidth: Infinity, maxHeight: Infinity }} foregroundStyle={ink} widgetBackground={moon ? undefined : paper} overlay={tech ? <CircuitBackground /> : cute ? <Garden small={small} large={large} /> : undefined}>
     <HStack spacing={4}>
       <Text font={11} fontWeight="semibold">{info.date}</Text>
       <Text font={10} foregroundStyle={muted}>{info.week}</Text>
       <Spacer minLength={0} />
       {!small ? <Text font={10} foregroundStyle={muted}>{info.year}  {info.lunar}</Text> : null}
-      {small ? <Image systemName={cute ? 'hare.fill' : tech ? 'cpu' : 'hourglass'} font={10} foregroundStyle={accent} /> : null}
+      {small && !moon ? <Image systemName={cute ? 'hare.fill' : tech ? 'cpu' : 'hourglass'} font={10} foregroundStyle={accent} /> : null}
     </HStack>
     {small ? <VStack alignment="leading" spacing={6}>
       <Countdown item={first} small />
@@ -188,4 +190,8 @@ function TimeProgress({ now }: { now: Date }) {
       </HStack>
     </HStack>}
   </VStack>
+  return moon ? <ZStack widgetBackground={nightSky}>
+    <MoonScene small={small} large={large} />
+    {content}
+  </ZStack> : content
 }

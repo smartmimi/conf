@@ -1,46 +1,46 @@
 {
-  "iconImage" : null,
-  "icon" : "calendar",
-  "color" : "rgba(184, 158, 128,1)",
-  "localizedNames" : {
-    "zh" : "",
-    "fr" : "",
-    "ja" : "",
-    "de" : "",
-    "en" : "",
-    "es" : "",
-    "ru" : "",
-    "it" : "",
-    "pt" : ""
+  "name" : "时间卡",
+  "color" : "rgba(243, 159, 68,1)",
+  "remoteResource" : {
+    "autoUpdateInterval" : 3600,
+    "url" : "https:\/\/github.com\/smartmimi\/conf\/tree\/master\/scripting\/时间卡",
+    "hash" : "63c64a8e6aff2a566907b7a3e109863f"
   },
+  "remoteDefinitionId" : null,
+  "intentInputTypes" : [
+
+  ],
+  "localizedNames" : {
+    "fr" : "",
+    "zh" : "",
+    "pt" : "",
+    "de" : "",
+    "it" : "",
+    "ru" : "",
+    "es" : "",
+    "en" : "",
+    "ja" : ""
+  },
+  "permissions" : null,
+  "version" : "2.0.0",
   "contributors" : [
 
   ],
-  "remoteResource" : {
-    "hash" : "fe8df0bbe266db8c6a88d3fcc4cd6a27",
-    "autoUpdateInterval" : 3600,
-    "url" : "https:\/\/github.com\/smartmimi\/conf\/tree\/master\/scripting\/时间卡"
-  },
-  "name" : "时间卡",
-  "localizedDescriptions" : {
-    "fr" : "",
-    "ja" : "",
-    "pt" : "",
-    "en" : "",
-    "es" : "",
-    "it" : "",
-    "zh" : "",
-    "de" : "",
-    "ru" : ""
-  },
-  "description" : "农历与节日倒数卡片，支持小、中、大号小组件及可选节日提醒。",
+  "iconImage" : null,
+  "icon" : "calendar",
   "author" : null,
   "entry" : "index.tsx",
-  "permissions" : null,
-  "version" : "2.0.0",
-  "remoteDefinitionId" : null,
+  "localizedDescriptions" : {
+    "fr" : "",
+    "zh" : "",
+    "pt" : "",
+    "it" : "",
+    "ru" : "",
+    "de" : "",
+    "es" : "",
+    "en" : "",
+    "ja" : ""
+  },
   "runInApp" : false,
-  "intentInputTypes" : [
-
-  ]
+  "description" : "农历与节日倒数卡片，支持小、中、大号小组件及可选节日提醒。"
 }
