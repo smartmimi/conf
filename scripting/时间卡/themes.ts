@@ -1,4 +1,5 @@
 const styles = [
+  { id: '0', theme: 'auto', name: '自动模式', aliases: ['自动'] },
   { id: '1', theme: 'original', name: '原有风格', aliases: ['原版'] },
   { id: '2', theme: 'tech', name: '科技风格', aliases: ['科技', '科技风'] },
   { id: '3', theme: 'cute', name: '可爱卡通', aliases: ['可爱', '卡通', '可爱卡通风格'] },
@@ -7,8 +8,15 @@ const styles = [
 
 export type Theme = typeof styles[number]['theme']
 
+// 保留两套样式交给系统在显示时解析，避免生成小组件快照时锁定外观。
+export function themeStyle<const L, const D, const M>(theme: Theme, light: L, dark: D, moon: M) {
+  if (theme === 'moon') return moon
+  return { light, dark: theme === 'auto' ? moon : dark } as const
+}
+
 export function resolveTheme(parameter: string): Theme {
   let value = (parameter || '').trim().toLowerCase()
+  if (!value) return 'auto'
   // 直接输入的数字保留为字符串，兼容旧的 JSON 参数。
   if (value.startsWith('{') || value.startsWith('"')) {
     try {

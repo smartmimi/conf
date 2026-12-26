@@ -1,13 +1,14 @@
 import { Script } from 'scripting'
 import { upcoming, upcomingTerms, dayNumber, todayInfo, elapsedPeriods } from './model'
 import calendar from './calendar'
-import { resolveTheme, themeLabels, themePreviewOptions } from './themes'
+import { themeStyle, resolveTheme, themeLabels, themePreviewOptions } from './themes'
 
 function assert(ok: boolean, label: string) {
   if (!ok) throw new Error(label)
 }
 try {
   for (const [id, theme, name, alias] of [
+    ['0', 'auto', '自动模式', '自动'],
     ['1', 'original', '原有风格', '原版'], ['2', 'tech', '科技风格', '科技'],
     ['3', 'cute', '可爱卡通', '可爱'], ['4', 'moon', '月下山岚', '山岚'],
   ]) {
@@ -17,7 +18,15 @@ try {
     const label = themeLabels[theme]
     assert(label === `${id} · ${name}` && themePreviewOptions[label] === id, `预览编号 ${id}`)
   }
-  assert(['', '0', '5', '12', '未知'].every(p => resolveTheme(p) === 'original'), '无效编号回退')
+  for (const p of ['', '  ', '0', '{"theme":0}']) {
+    const mode = resolveTheme(p)
+    const style = themeStyle(mode, 'day', 'charcoal', 'moon')
+    assert(mode === 'auto' && typeof style === 'object' && style.light === 'day' && style.dark === 'moon', `自动外观 ${p}`)
+  }
+  const original = themeStyle(resolveTheme('1'), 'day', 'charcoal', 'moon')
+  assert(typeof original === 'object' && original.dark === 'charcoal' && original.light === 'day', '固定原版')
+  assert(themeStyle(resolveTheme('4'), 'day', 'charcoal', 'moon') === 'moon', '固定月下山岚')
+  assert(['5', '12', '未知'].every(p => resolveTheme(p) === 'original'), '无效编号回退')
   console.log('PASS：主题编号、旧参数、预览菜单及默认风格。')
   const terms = upcomingTerms(new Date(2026, 10, 3))
   assert(terms.map(item => item.name).join(',') === '立冬,小雪,大雪,冬至', '最近四个节气顺序')

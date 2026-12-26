@@ -68,7 +68,7 @@ async function main() {
     } else if (choice === 5) {
       await Dialog.alert({
         title: '切换小组件风格',
-        message: `长按桌面上的时间卡，选择「编辑小组件」，在「参数 / Parameter」中输入一个数字。\n\n${Object.keys(themePreviewOptions).join('\n')}\n\n留空或编号无效时使用原有风格。旧的中英文参数仍然有效。每个小组件可单独设置，预览不会修改桌面配置。`,
+        message: `长按桌面上的时间卡，选择「编辑小组件」，在「参数 / Parameter」中输入一个数字。\n\n${Object.keys(themePreviewOptions).join('\n')}\n\n留空或输入 0 即可跟随系统外观。浅色显示原有风格，深色显示月下山岚。无效编号仍使用原有风格。旧的中英文参数仍然有效。每个小组件可单独设置，预览不会修改桌面配置。`,
       })
     }
   } catch (error) {
