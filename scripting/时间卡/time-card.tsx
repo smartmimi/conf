@@ -116,21 +116,18 @@ function FestivalRow({ item, large = false }: { item: Festival; large?: boolean 
     </HStack>
   </HStack>
 }
-function FestivalTimeline({ items, solar = false }: { items: Festival[]; solar?: boolean }) {
-  return <VStack alignment="leading" spacing={3} frame={{ maxWidth: Infinity }}>
-    {items.map(item => <VStack alignment="leading" spacing={1} frame={{ maxWidth: Infinity, height: 26, alignment: 'leading' }}>
-      <HStack spacing={5}>
-        <Capsule fill={item.days === 0 ? todayAccent : solar ? solarColor : accent} frame={{ width: 3, height: 12 }} />
-        <Text font={11} fontWeight={item.days === 0 ? 'bold' : 'medium'} foregroundStyle={item.days === 0 ? todayAccent : ink} lineLimit={1}>{item.name}</Text>
-      </HStack>
-      <HStack alignment="firstTextBaseline" spacing={3}>
-        <Text font={9} fontWeight={item.days === 0 ? 'semibold' : 'regular'} monospacedDigit foregroundStyle={item.days === 0 ? todayAccent : muted} lineLimit={1}
-          frame={{ width: 28, alignment: 'leading' }}>{item.date.slice(5).replace('-', '/')}</Text>
-        <Text font={item.days === 0 ? 10 : 9} fontWeight={item.days === 0 ? 'heavy' : 'regular'} monospacedDigit foregroundStyle={item.days === 0 ? todayAccent : muted} lineLimit={1} minScaleFactor={0.8}
-          frame={{ width: 27, alignment: 'trailing' }}>{item.days === 0 ? '今天' : `${item.days}天`}</Text>
+function DateRow({ items, solar = false }: { items: Festival[]; solar?: boolean }) {
+  const color = solar ? (tech ? '#28766B' : solarColor) : accent
+  return <HStack spacing={2} frame={{ maxWidth: Infinity }}>
+    {items.map(item => <VStack alignment="center" spacing={3} frame={{ minWidth: 0, maxWidth: Infinity }}>
+      <Text font={11.5} fontWeight="semibold" foregroundStyle={item.days === 0 ? todayAccent : ink} lineLimit={1} minScaleFactor={0.8}>{item.name}</Text>
+      <Text font={9} monospacedDigit foregroundStyle={muted} lineLimit={1} minScaleFactor={0.8}>{item.date.slice(5).replace('-', '/')}</Text>
+      <HStack alignment="firstTextBaseline" spacing={1} foregroundStyle={item.days === 0 ? todayAccent : color}>
+        <Text font={11} fontWeight="semibold" monospacedDigit lineLimit={1} minScaleFactor={0.75}>{item.days === 0 ? '今天' : String(item.days)}</Text>
+        {item.days > 0 ? <Text font={8}>天</Text> : null}
       </HStack>
     </VStack>)}
-  </VStack>
+  </HStack>
 }
 function TimeProgress({ now }: { now: Date }) {
   const colors = tech ? ledColors : cute ? [solarColor, '#EA668A', thirdColor] as const : [
@@ -189,9 +186,12 @@ function TimeProgress({ now }: { now: Date }) {
         <Text font={9} foregroundStyle={muted} lineLimit={1} minScaleFactor={0.7}>{info.term || info.astro} · 好日可期</Text>
       </VStack>
       <Divider />
-      <HStack alignment="top" spacing={8} frame={{ maxWidth: Infinity }}>
-        <FestivalTimeline items={items.slice(1, 5)} />
-        <FestivalTimeline items={upcomingTerms(now)} solar />
+      <HStack alignment="center" spacing={8} frame={{ maxWidth: Infinity }}>
+        <VStack spacing={8} frame={{ maxWidth: Infinity }}>
+          <DateRow items={items.slice(1, 5)} />
+          <Divider />
+          <DateRow items={upcomingTerms(now)} solar />
+        </VStack>
         <TimeProgress now={now} />
       </HStack>
     </HStack>}
