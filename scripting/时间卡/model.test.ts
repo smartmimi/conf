@@ -1,6 +1,7 @@
 import { Script } from 'scripting'
 import { upcoming, upcomingTerms, dayNumber, todayInfo, elapsedPeriods } from './model'
 import calendar from './calendar'
+import { arrange, mergeDates, length, river } from './river'
 import { themeStyle, resolveTheme, themeLabels, themePreviewOptions } from './themes'
 
 function assert(ok: boolean, label: string) {
@@ -8,25 +9,59 @@ function assert(ok: boolean, label: string) {
 }
 try {
   for (const [id, theme, name, alias] of [
-    ['0', 'auto', '自动模式', '自动'],
-    ['1', 'original', '原有风格', '原版'], ['2', 'tech', '科技风格', '科技'],
-    ['3', 'cute', '可爱卡通', '可爱'], ['4', 'moon', '月下山岚', '山岚'],
+    ['10', 'auto', '自动模式', '自动'],
+    ['11', 'original', '原有风格', '原版'], ['12', 'tech', '科技风格', '科技'],
+    ['13', 'cute', '可爱卡通', '可爱'], ['14', 'moon', '月下山岚', '山岚'],
+    ['20', 'landscape-auto', '山水自动模式', '山水自动'],
+    ['21', 'jade', '宣纸青绿', 'jade'], ['22', 'midnight', '月夜山河', 'midnight'],
+    ['23', 'ochre', '秋山暮色', 'ochre'],
   ]) {
-    for (const value of [id, ` ${id} `, name, alias, theme, JSON.stringify({ theme })]) {
+    for (const value of [id, ` ${id} `, name, alias, theme, JSON.stringify({ theme }), JSON.stringify({ theme: Number(id) }), JSON.stringify({ theme: id })]) {
       assert(resolveTheme(value) === theme, `主题参数 ${value}`)
     }
     const label = themeLabels[theme]
     assert(label === `${id} · ${name}` && themePreviewOptions[label] === id, `预览编号 ${id}`)
   }
-  for (const p of ['', '  ', '0', '{"theme":0}']) {
+  for (const p of ['', '  ', '10', '{"theme":10}']) {
     const mode = resolveTheme(p)
     const style = themeStyle(mode, 'day', 'charcoal', 'moon')
     assert(mode === 'auto' && typeof style === 'object' && style.light === 'day' && style.dark === 'moon', `自动外观 ${p}`)
   }
-  const original = themeStyle(resolveTheme('1'), 'day', 'charcoal', 'moon')
+  const original = themeStyle(resolveTheme('11'), 'day', 'charcoal', 'moon')
   assert(typeof original === 'object' && original.dark === 'charcoal' && original.light === 'day', '固定原版')
-  assert(themeStyle(resolveTheme('4'), 'day', 'charcoal', 'moon') === 'moon', '固定月下山岚')
-  assert(['5', '12', '未知'].every(p => resolveTheme(p) === 'original'), '无效编号回退')
+  assert(themeStyle(resolveTheme('14'), 'day', 'charcoal', 'moon') === 'moon', '固定月下山岚')
+  assert(Object.values(themePreviewOptions).join() === '10,11,12,13,14,20,21,22,23','预览仅显示新编号')
+  assert(river.every((p,i) => !i || p.x > river[i-1].x), '河道从左向右不折返')
+  for (let id=0; id<=7; id++) {
+    for (const p of [String(id), JSON.stringify({theme:id}), JSON.stringify({theme:String(id)})]) {
+      assert(resolveTheme(p) === 'original', `旧编号停用 ${p}`)
+    }
+  }
+  const sample = new Date(2026,11,29)
+  const layout = (date: Date) => arrange(mergeDates(upcoming(date).slice(1),upcomingTerms(date,8)))
+  const sampleNodes = layout(sample)
+  assert(sampleNodes.map(n=>n.days).join() === '7,22,37,39,52,53,67,82', '跨年八个日期及相邻一日')
+  assert(mergeDates(upcoming(new Date(2027,3,1)),upcomingTerms(new Date(2027,3,1),8)).some(n=>n.term==='清明' && n.holiday==='清明'), '同日共用节点')
+  const crowded = [0,1,2,3,4,5,6,30].map(days => ({days, date:`2027-01-${String(days+1).padStart(2,'0')}`, term:'测试'}))
+  const shortened = arrange(crowded)
+  assert(shortened.length===7 && shortened[6].distance===length, '拥挤时移除最远日期并重新铺满横向河道')
+  let reduced=0
+  for(let d=0;d<731;d++) {
+    const nodes=layout(new Date(2027,0,1+d))
+    assert(nodes.length>0 && nodes.length<=8,'动态数量')
+    if(nodes.length<8) reduced++
+    assert(nodes.every((n,i) => (!i || n.x > nodes[i-1].x) && n.labels.every(l=>l.outer ? l.y<n.y : l.y>n.y)), '日期方向和上下岸')
+    const labels=nodes.flatMap(n=>n.labels)
+    labels.forEach((a,i)=>assert(labels.slice(i+1).every(b=>Math.abs(a.x-b.x)>=32 || Math.abs(a.y-b.y)>=24),'标签重叠'))
+    for(const n of nodes) {
+      const j=river.findIndex(p=>p.length>=n.distance-1e-9)
+      const prev=river[Math.max(0,j-1)]
+      const measured=prev.length+Math.hypot(n.x-prev.x,n.y-prev.y)
+      assert(Math.abs(measured/length-(n.days-nodes[0].days)/(nodes[nodes.length-1].days-nodes[0].days||1))<1e-8,'实际河道距离比例')
+    }
+  }
+  console.log(`山水布局 731 天，减少节点 ${reduced} 天`)
+  assert(['8','9','15','19','24','jade-scroll','moon-scroll','gold-scroll','青绿长卷','月下长卷','金秋长卷','未知'].every(p => resolveTheme(p) === 'original'), '无效编号回退')
   console.log('PASS：主题编号、旧参数、预览菜单及默认风格。')
   const terms = upcomingTerms(new Date(2026, 10, 3))
   assert(terms.map(item => item.name).join(',') === '立冬,小雪,大雪,冬至', '最近四个节气顺序')

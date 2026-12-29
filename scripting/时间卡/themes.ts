@@ -1,9 +1,13 @@
 const styles = [
-  { id: '0', theme: 'auto', name: '自动模式', aliases: ['自动'] },
-  { id: '1', theme: 'original', name: '原有风格', aliases: ['原版'] },
-  { id: '2', theme: 'tech', name: '科技风格', aliases: ['科技', '科技风'] },
-  { id: '3', theme: 'cute', name: '可爱卡通', aliases: ['可爱', '卡通', '可爱卡通风格'] },
-  { id: '4', theme: 'moon', name: '月下山岚', aliases: ['山岚'] },
+  { id: '10', theme: 'auto', name: '自动模式', aliases: ['自动'] },
+  { id: '11', theme: 'original', name: '原有风格', aliases: ['原版'] },
+  { id: '12', theme: 'tech', name: '科技风格', aliases: ['科技', '科技风'] },
+  { id: '13', theme: 'cute', name: '可爱卡通', aliases: ['可爱', '卡通', '可爱卡通风格'] },
+  { id: '14', theme: 'moon', name: '月下山岚', aliases: ['山岚'] },
+  { id: '20', theme: 'landscape-auto', name: '山水自动模式', aliases: ['山水自动'] },
+  { id: '21', theme: 'jade', name: '宣纸青绿', aliases: [] },
+  { id: '22', theme: 'midnight', name: '月夜山河', aliases: [] },
+  { id: '23', theme: 'ochre', name: '秋山暮色', aliases: [] },
 ] as const
 
 export type Theme = typeof styles[number]['theme']

@@ -2,6 +2,7 @@ import { VStack, HStack, ZStack, Ellipse, LinearGradient, Circle, Capsule, Text,
 import { upcoming, upcomingTerms, todayInfo, elapsedPeriods, Festival } from './model'
 
 import { MoonScene, nightSky } from './moon-scene'
+import Landscape, { landscapes } from './landscape'
 import { Theme, themeStyle } from './themes'
 
 const meadow: LinearGradient = {
@@ -48,6 +49,9 @@ function Garden({ small, large }: { small: boolean; large: boolean }) {
 
 // 各主题共用原版结构，尺寸、间距、信息位置保持一致。
 export default function TimeCard({ theme = 'auto', family = Widget.family }: { theme?: Theme; family?: string }) {
+if (theme === 'landscape-auto') return <Landscape index="auto" family={family} />
+const landscapeIndex = landscapes.indexOf(theme)
+if (landscapeIndex >= 0) return <Landscape index={landscapeIndex} family={family} />
 const auto = theme === 'auto'
 const tech = theme === 'tech'
 const cute = theme === 'cute'

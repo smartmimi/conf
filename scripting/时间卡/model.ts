@@ -36,7 +36,7 @@ export function upcoming(now = new Date()): Festival[] {
     .filter(item => item.days >= 0)
     .sort((a, b) => a.date.localeCompare(b.date))
 }
-export function upcomingTerms(now = new Date()): Festival[] {
+export function upcomingTerms(now = new Date(), count = 4): Festival[] {
   const year = now.getFullYear()
   const today = dayNumber(dateKey(now))
   const items: Festival[] = []
@@ -48,7 +48,7 @@ export function upcomingTerms(now = new Date()): Festival[] {
       if (days >= 0) items.push({ name: calendar.solarTerm[n - 1], date, days })
     }
   }
-  return items.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4)
+  return items.sort((a, b) => a.date.localeCompare(b.date)).slice(0, count)
 }
 
 export function todayInfo(now = new Date()) {
