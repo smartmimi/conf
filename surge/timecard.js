@@ -209,6 +209,37 @@ function blessing(event, date, hour) {
   return text;
 }
 
+// Surge 自定义图标时不传 style。节日与节气重合时，图标与祝福采用相同优先级。
+const FESTIVAL_STYLE = {
+  元旦: ['sparkles', '#FFB300'], 除夕: ['house.fill', '#D9363E'],
+  春节: ['gift.fill', '#E53935'], 元宵: ['lightbulb.fill', '#FF9500'],
+  劳动节: ['hammer.fill', '#FF9500'], 端午: ['sailboat.fill', '#26966F'],
+  中秋: ['moon.stars.fill', '#E5AB24'], 国庆: ['flag.fill', '#D9363E']
+};
+const SEASONS = [
+  ['#789262', {立春:'leaf.fill', 雨水:'cloud.rain.fill', 惊蛰:'cloud.bolt.fill', 春分:'sun.horizon.fill', 清明:'leaf.fill', 谷雨:'cloud.sun.rain.fill'}],
+  ['#FF4C00', {立夏:'sun.max.fill', 小满:'leaf.fill', 芒种:'leaf.arrow.circlepath', 夏至:'sun.max.fill', 小暑:'thermometer.sun.fill', 大暑:'flame.fill'}],
+  ['#D9A441', {立秋:'wind', 处暑:'cloud.sun.fill', 白露:'drop.fill', 秋分:'sunset.fill', 寒露:'drop.degreesign.fill', 霜降:'snowflake'}],
+  ['#5B9BD5', {立冬:'wind.snow', 小雪:'cloud.snow.fill', 大雪:'snowflake', 冬至:'moon.stars.fill', 小寒:'thermometer.snowflake', 大寒:'snowflake.circle.fill'}]
+];
+
+function appearance(left, name) {
+  if (left > 7) return ['tortoise.fill', '#8E9AAF'];
+  if (left > 3) return ['hare.fill', '#409EFF'];
+  if (left > 0) return ['timer', '#FF9500'];
+  if (FESTIVAL_STYLE[name]) return FESTIVAL_STYLE[name];
+  for (const [color, icons] of SEASONS) {
+    if (icons[name]) return [icons[name], color];
+  }
+  return ['calendar', '#8E9AAF'];
+}
+
+function eventLabel(event, today) {
+  const name = event.names.join('/');
+  if (event.day !== today) return name + ':' + (event.day - today) + '天';
+  return FESTIVAL_STYLE[event.names[0]] ? name + '🎉' : '今日' + name;
+}
+
 function panel(now) {
   const local = new Date(now + 8 * 3600000);
   const today = Math.floor(local.getTime() / DAY);
@@ -216,11 +247,13 @@ function panel(now) {
   const events = upcoming(today, local.getUTCFullYear());
   if (!events.length) return {title: date, content: '日历数据截至 2100 年，请更新脚本', icon: 'calendar'};
   const left = events[0].day - today;
+  const [icon, color] = appearance(left, events[0].names[0]);
   const ordinary = ['加油，明天会更好！', '今天给自己加个鸡腿！', '生活本该如此轻松', '用力生活，用力摸鱼'];
   return {
     title: left === 0 ? blessing(events[0], date, local.getUTCHours()) : ordinary[today % ordinary.length],
-    icon: left === 0 ? 'gift' : left <= 3 ? 'timer' : left <= 7 ? 'hare' : 'tortoise',
-    content: events.map(e => e.names.join('/') + (e.day === today ? '🎉' : ':' + (e.day - today) + '天')).join(' · ')
+    icon,
+    'icon-color': color,
+    content: events.map(e => eventLabel(e, today)).join(' · ')
   };
 }
 
