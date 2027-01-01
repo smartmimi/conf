@@ -258,5 +258,5 @@ function panel(now) {
 }
 
 const card = panel(Date.now());
-console.log("[TimeCard v3] " + card.icon + " " + card["icon-color"] + " " + card.content);
+//console.log("[TimeCard v3] " + card.icon + " " + card["icon-color"] + " " + card.content);
 $done(card);
