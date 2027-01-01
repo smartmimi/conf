@@ -257,4 +257,6 @@ function panel(now) {
   };
 }
 
-$done(panel(Date.now()));
+const card = panel(Date.now());
+console.log("[TimeCard v3] " + card.icon + " " + card["icon-color"] + " " + card.content);
+$done(card);
